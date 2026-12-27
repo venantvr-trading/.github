@@ -1,16 +1,8 @@
 # venantvr.trading
 
-Plateforme de trading algorithmique crypto multi-exchange (Binance, Gate.io, KuCoin, OKX, Bybit) avec architecture événementielle.
+Librairies et outils open source de trading algorithmique crypto et d'architecture événementielle en Python.
 
 ## Repos
-
-### Core
-
-[![Python.Trading.Risk](https://img.shields.io/badge/Python.Trading.Risk-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://github.com/venantvr-trading/Python.Trading.Risk) <sup>privé</sup>
-*Python / ccxt* — Bot de trading monolithique : allocation multi-pool, stop-loss/take-profit dynamique, sizing de position, gestion de sorties, intégration multi-exchange (ccxt), persistance SQLite, commandes Telegram. Configuration Pydantic, optimisation Optuna.
-
-[![Python.PubSub.Risk](https://img.shields.io/badge/Python.PubSub.Risk-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://github.com/venantvr-trading/Python.PubSub.Risk) <sup>privé</sup>
-*Python / Socket.IO* — Refactoring événementiel du monolithe : **29 agents autonomes** (achat, vente, indicateurs, monitoring, capital...), **43 événements Pydantic** typés, orchestrateur pub/sub, 172 tests. Architecture CQRS avec agents spécialisés (BuyConditionEvaluator, SaleExecution, CapitalRefresh, PanicSellCommand...).
 
 ### Librairies
 
@@ -42,29 +34,24 @@ Plateforme de trading algorithmique crypto multi-exchange (Binance, Gate.io, KuC
 [![Python.PubSub.DevTools](https://img.shields.io/badge/Python.PubSub.DevTools-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://github.com/venantvr-trading/Python.PubSub.DevTools) <sup>public</sup>
 *Python / Flask* — Suite DevTools complète en 4 modules : **record/replay** d'événements, **mock exchange** (simulation avec scénarios de marché), **chaos engineering** (injection de pannes, délais, corruption), **scenario testing** (assertions sur flux). Dashboard web intégré, CLI Click.
 
-## Évolution architecturale
+## Architecture des composants publics
 
 ```mermaid
 graph TD
-    M[Python.Trading.Risk<br/><i>Monolithe</i>] -->|refactoring événementiel| E[Python.PubSub.Risk<br/><i>29 agents · 43 événements Pydantic</i>]
-
-    E --> SC[Scanner<br/><i>Introspection du code → graphes DOT</i>]
-    E --> DT[DevTools]
-
-    DT --> R[Record / Replay]
-    DT --> MX[Mock Exchange]
-    DT --> CH[Chaos Engineering]
-    DT --> ST[Scenario Testing]
+    OBJ[Trading.Objects<br/><i>Value objects DDD</i>] --> IND[Trading.Indicators<br/><i>RSI, VIX, patterns</i>]
+    TLS[Trading.Tools<br/><i>Cache &amp; logging</i>] --> IND
+    TLS --> PS[Trading.PubSub<br/><i>Client Socket.IO</i>]
+    TG[Telegram<br/><i>Declarative / Annotations</i>] --> PS
+    SC[PubSub.Scanner<br/><i>Introspection &rarr; graphes DOT</i>] --> PS
+    DT[PubSub.DevTools<br/><i>Record/Replay &middot; Mock &middot; Chaos</i>] --> PS
 ```
 
 ## Stack
 
-[![Stack](https://skillicons.dev/icons?i=python,docker,redis,rabbitmq,linux,git&theme=dark)](https://skillicons.dev)
-
+[![Stack](https://skillicons.dev/icons?i=python,docker,linux,git&theme=dark)](https://skillicons.dev)
 
 - **Python** exclusivement, licences MIT
-- **5 exchanges** supportés via ccxt : Binance, Gate.io, KuCoin, OKX, Bybit
-- **Pydantic** pour le typage strict des 43 événements
-- **Socket.IO** pour le messaging temps réel inter-agents
+- **Pydantic** pour le typage strict des objets et événements
+- **Socket.IO** pour le messaging temps réel
 - **Telegram** pour le monitoring, le contrôle et les alertes
-- **SQLite** pour la persistance des positions et de l'historique
+- **SQLite** pour la persistance locale
